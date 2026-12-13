@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GLASSWATER LEDGER — 24 Species, 6 Spots, 5 Rods, 4 Tides</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <canvas id="lake-canvas" width="1280" height="720" aria-label="Glasswater Lake Harbour"></canvas>
+
+    <header id="top-hud" class="hud-bar top-hud">
+      <div class="hud-brand">
+        <div class="brand-title">GLASSWATER LEDGER</div>
+        <div class="brand-sub">24 Species · 6 Spots · 5 Rods · 4 Tides</div>
+      </div>
+
+      <div class="hud-clock-group">
+        <div class="clock-pills">
+          <span id="hud-day" class="pill pill-day">DAY 1</span>
+          <span id="hud-phase" class="pill pill-phase">DAWN</span>
+          <span id="hud-tide" class="pill pill-tide">LOW SLACK</span>
+        </div>
+        <div class="clock-track" title="Day progression from Dawn to Moonrise">
+          <div id="hud-clock-fill" class="clock-fill"></div>
+          <div class="clock-ticks">
+            <span>Dawn</span><span>Noon</span><span>Dusk</span><span>Moon</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-chip stat-coins" title="Purse Coins">
+          <span class="stat-label">COINS</span>
+          <span id="hud-coins" class="stat-value">0</span>
+        </div>
+        <div class="stat-chip stat-catches" title="Today's Catches">
+          <span class="stat-label">CATCHES</span>
+          <span id="hud-catches" class="stat-value">0</span>
+        </div>
+        <div class="stat-chip stat-worth" title="Day Ledger Worth">
+          <span class="stat-label">DAY WORTH</span>
+          <span id="hud-worth" class="stat-value">0 c</span>
+        </div>
+        <div id="hud-combo-chip" class="stat-chip stat-combo hidden" title="Perfect Hook Streak">
+          <span class="stat-label">COMBO</span>
+          <span id="hud-combo" class="stat-value">x1</span>
+        </div>
+        <div class="stat-chip stat-wind" title="Wind Gust">
+          <span class="stat-label">WIND</span>
+          <span id="hud-wind" class="stat-value"><span id="wind-arrow">-&gt;</span> 2 kt</span>
+        </div>
+        <div class="stat-chip stat-energy" title="Daily Angler Energy">
+          <span class="stat-label">ENERGY</span>
+          <div class="energy-bar"><div id="hud-energy-fill" class="energy-fill"></div></div>
+        </div>
+      </div>
+
+      <nav class="hud-actions" aria-label="Harbour Panels">
+        <button id="btn-shop" class="hud-btn btn-accent" type="button">Market <kbd>B</kbd></button>
+        <button id="btn-album" class="hud-btn" type="button">Ledger <kbd>L</kbd></button>
+        <button id="btn-quests" class="hud-btn" type="button">Quests <kbd>Q</kbd></button>
+        <button id="btn-help" class="hud-btn btn-icon" type="button" title="How to Play (H)">?</button>
+        <button id="btn-mute" class="hud-btn btn-icon" type="button" title="Toggle Sound (M)">SFX</button>
+        <button id="btn-pause" class="hud-btn btn-icon" type="button" title="Pause (P)">||</button>
+        <button id="btn-end-day" class="hud-btn btn-warm" type="button" title="Close Today's Ledger">End Day</button>
+      </nav>
+    </header>
+
+    <aside id="quest-pill" class="quest-pill" title="Active Harbour Quest">
+      <span class="quest-tag">QUEST</span>
+      <span id="quest-pill-text">Loading...</span>
+      <span id="quest-pill-progress" class="quest-pill-prog">0/1</span>
+    </aside>
+
+    <section id="fight-banner" class="fight-banner hidden" aria-live="polite">
+      <div class="fight-head">
+        <div class="fight-species">
+          <span id="fight-rarity" class="fight-rarity">EPIC</span>
+          <span id="fight-name" class="fight-name">EMBER KOI — 4.2 kg!</span>
+        </div>
+        <div id="fight-cue" class="fight-cue">SURGING — EASE OFF!</div>
+      </div>
+      <div class="fight-meters">
+        <div class="meter-group">
+          <span class="meter-label">LINE TENSION</span>
+          <div class="tension-track">
+            <div id="tension-zone" class="tension-green-zone"></div>
+            <div id="tension-fill" class="tension-fill"></div>
+            <div id="tension-needle" class="tension-needle"></div>
+          </div>
+        </div>
+        <div class="meter-group meter-stamina">
+          <span class="meter-label">FISH STAMINA</span>
+          <div class="stamina-track">
+            <div id="fish-stamina-fill" class="stamina-fill"></div>
+          </div>
+          <span id="line-distance" class="dist-label">18 m</span>
+        </div>
+      </div>
+    </section>
+
+    <footer id="bottom-hud" class="hud-bar bottom-hud">
+      <div id="spot-strip" class="spot-strip" aria-label="Fishing Spots"></div>
+      <div id="tackle-strip" class="tackle-strip">
+        <button id="chip-rod" class="tackle-chip" type="button" data-shop-tab="rods">
+          <span class="tackle-kind">ROD</span>
+          <span id="hud-rod-name" class="tackle-name">Willow Pole</span>
+        </button>
+        <button id="chip-bait" class="tackle-chip" type="button" data-shop-tab="baits">
+          <span class="tackle-kind">BAIT</span>
+          <span id="hud-bait-name" class="tackle-name">River Grub</span>
+        </button>
+        <button id="chip-lure" class="tackle-chip" type="button" data-shop-tab="lures">
+          <span class="tackle-kind">LURE</span>
+          <span id="hud-lure-name" class="tackle-name">None</span>
+        </button>
+      </div>
+      <div id="action-hint" class="action-hint">Aim across the water · Hold SPACE or Mouse to cast</div>
+    </footer>
+
+    <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+
+    <!-- Catch Card Modal -->
+    <section id="catch-card" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-label="Fish Caught">
+      <div class="catch-modal">
+        <div id="catch-new-stamp" class="new-stamp hidden">NEW SPECIES!</div>
+        <div class="catch-header">
+          <span id="catch-rarity-stars" class="catch-stars">***</span>
+          <span id="catch-rarity-label" class="catch-tier">EPIC</span>
+        </div>
+        <h2 id="catch-title" class="catch-title">Ember Koi</h2>
+        <p id="catch-latin" class="catch-latin">Cyprinus ignis · Lantern Pier · Dusk</p>
+        <div class="catch-art-frame">
+          <canvas id="catch-canvas" width="320" height="150"></canvas>
+        </div>
+        <div class="catch-metrics">
+          <div class="catch-metric">
+            <span class="metric-label">WEIGHT</span>
+            <span id="catch-weight" class="metric-val">4.20 kg</span>
+          </div>
+          <div class="catch-metric">
+            <span class="metric-label">VALUE</span>
+            <span id="catch-value" class="metric-val metric-gold">+185 c</span>
+          </div>
+          <div class="catch-metric">
+            <span class="metric-label">HOOK BONUS</span>
+            <span id="catch-bonus" class="metric-val">Combo x5</span>
+          </div>
+        </div>
+        <p id="catch-lore" class="catch-lore">A living ember drifting beneath lantern reflections.</p>
+        <button id="btn-catch-ok" class="primary-btn" type="button">Log in Ledger &amp; Cast Again <kbd>SPACE</kbd></button>
+      </div>
+    </section>
+
+    <!-- Night Market Shop Overlay -->
+    <section id="shop-overlay" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-label="Night Market Shop">
+      <div class="panel-modal panel-wide">
+        <div class="panel-header">
+          <div>
+            <h2>HARBOUR NIGHT MARKET</h2>
+            <p class="panel-sub">Upgrade rods for longer casts &amp; wider tension control · Choose baits &amp; lures to target rare species</p>
+          </div>
+          <div class="panel-balances">
+            <div class="balance-box"><span>PURSE</span><strong id="shop-coins">0 c</strong></div>
+            <div class="balance-box"><span>DAY WORTH</span><strong id="shop-worth">0 c</strong></div>
+            <button id="btn-close-shop" class="close-btn" type="button" aria-label="Close Market">x</button>
+          </div>
+        </div>
+        <div class="panel-tabs">
+          <button class="tab-btn active" type="button" data-shop-tab="rods">5 Rods</button>
+          <button class="tab-btn" type="button" data-shop-tab="baits">4 Baits</button>
+          <button class="tab-btn" type="button" data-shop-tab="lures">3 Lures</button>
+        </div>
+        <div id="shop-grid" class="shop-grid"></div>
+      </div>
+    </section>
+
+    <!-- Ledger, Species Album & Quests Overlay -->
+    <section id="album-overlay" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-label="Harbour Ledger and Species Album">
+      <div class="panel-modal panel-wide">
+        <div class="panel-header">
+          <div>
+            <h2>GLASSWATER LEDGER &amp; SPECIES ALBUM</h2>
+            <p id="album-summary-sub" class="panel-sub">0 / 24 Species Logged · Today's Worth: 0 c</p>
+          </div>
+          <div class="panel-balances">
+            <div class="balance-box"><span>TODAY'S CATCHES</span><strong id="album-day-catches">0</strong></div>
+            <div class="balance-box"><span>DAY WORTH</span><strong id="album-day-worth">0 c</strong></div>
+            <button id="btn-close-album" class="close-btn" type="button" aria-label="Close Ledger">x</button>
+          </div>
+        </div>
+        <div class="panel-tabs">
+          <button class="tab-btn active" type="button" data-album-tab="album">Species Album (24)</button>
+          <button class="tab-btn" type="button" data-album-tab="ledger">Day Ledger Log</button>
+          <button class="tab-btn" type="button" data-album-tab="quests">Harbour Quests</button>
+        </div>
+        <div id="album-body" class="album-body"></div>
+      </div>
+    </section>
+
+    <!-- Title / Menu Overlay -->
+    <section id="menu-overlay" class="overlay-backdrop menu-backdrop" role="dialog" aria-modal="true" aria-label="Game Menu">
+      <div class="menu-modal">
+        <div class="menu-badge">HARBOUR EDITION · ONE GOLDEN DAY</div>
+        <h1 class="menu-title">GLASSWATER LEDGER</h1>
+        <p class="menu-quantified">24 Species · 6 Spots · 5 Rods · 4 Tides</p>
+        <p class="menu-desc">
+          Spend dawn to moonrise as the harbour ledger-keeper. Read wind gusts, match tides and tackle to hidden depths, hook bites on the beat, and play the tension curve to land legendary leviathans.
+        </p>
+        <div class="menu-guide-grid">
+          <div class="guide-card"><strong>1. Aim &amp; Cast</strong><span>Move cursor over water. Hold SPACE or Click to charge distance.</span></div>
+          <div class="guide-card"><strong>2. Read the Bite</strong><span>Watch nibbles, then strike inside the golden timing ring for Combo multipliers.</span></div>
+          <div class="guide-card"><strong>3. Play Tension</strong><span>Hold to reel when tired; release during surges &amp; leaps so the line holds.</span></div>
+          <div class="guide-card"><strong>4. Log &amp; Upgrade</strong><span>Fill the 24-slot Album, unlock 6 Spots, and gear up at the Night Market.</span></div>
+        </div>
+        <div id="menu-spot-preview" class="menu-spots"></div>
+        <div class="menu-cta">
+          <button id="btn-continue" class="primary-btn hidden" type="button">Continue Ledger</button>
+          <button id="btn-new-day" class="primary-btn" type="button">Cast Off — Begin Day 1</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Day End Summary Overlay -->
+    <section id="day-end-overlay" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-label="End of Day Ledger Summary">
+      <div class="panel-modal day-end-modal">
+        <div class="day-end-head">
+          <span class="menu-badge">LEDGER CLOSED</span>
+          <h2 id="day-end-title">DAY 1 SUMMARY</h2>
+        </div>
+        <div class="day-grade-row">
+          <div id="day-end-grade" class="grade-seal">A</div>
+          <div class="day-end-stats">
+            <div><span>Total Worth</span><strong id="day-end-worth">0 c</strong></div>
+            <div><span>Fish Landed</span><strong id="day-end-count">0</strong></div>
+            <div><span>Best Catch</span><strong id="day-end-best">None</strong></div>
+            <div><span>Album Progress</span><strong id="day-end-album">0 / 24</strong></div>
+          </div>
+        </div>
+        <div class="menu-cta">
+          <button id="btn-day-shop" class="hud-btn btn-accent" type="button">Visit Night Market</button>
+          <button id="btn-next-day" class="primary-btn" type="button">Start Next Dawn</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Help Overlay -->
+    <section id="help-overlay" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-label="Controls and Tips">
+      <div class="panel-modal help-modal">
+        <div class="panel-header">
+          <h2>HARBOUR FIELD GUIDE &amp; CONTROLS</h2>
+          <button id="btn-close-help" class="close-btn" type="button">x</button>
+        </div>
+        <div class="help-grid">
+          <div>
+            <h3>Controls</h3>
+            <ul>
+              <li><strong>Mouse Move</strong>: Aim cast arc over water</li>
+              <li><strong>Hold / Release SPACE or Left Click</strong>: Charge cast &amp; Reel line</li>
+              <li><strong>Tap SPACE or Click on "!"</strong>: Strike hook (hit inner ring for Perfect Combo)</li>
+              <li><strong>1 – 6 Keys</strong>: Switch unlocked fishing spots</li>
+              <li><strong>B / L / Q</strong>: Night Market / Ledger &amp; Album / Quests</li>
+              <li><strong>M / P / H</strong>: Mute Audio / Pause / Help</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Reading the Water</h3>
+            <ul>
+              <li><strong>Tides &amp; Clock</strong>: Dawn, Noon, Dusk, Moonrise shift light and active species.</li>
+              <li><strong>Fish States</strong>: Reel hard when fish is <em>Tired</em>; ease off when <em>Surging</em> or <em>Leaping</em>!</li>
+              <li><strong>Tackle</strong>: Baits attract target depths; Lures boost rare/legendary odds; Rods widen the green tension zone.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pause Overlay -->
+    <section id="pause-overlay" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-label="Paused">
+      <div class="panel-modal pause-modal">
+        <h2>LEDGER PAUSED</h2>
+        <p class="panel-sub">The lake waits still beneath the mountain mist.</p>
+        <div class="menu-cta">
+          <button id="btn-resume" class="primary-btn" type="button">Resume Fishing <kbd>P</kbd></button>
+          <button id="btn-back-menu" class="hud-btn" type="button">Title Screen</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
